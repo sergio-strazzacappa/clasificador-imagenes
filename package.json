@@ -1,0 +1,22 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "description": "Una herramienta orientada a la enseñanza del concepto de red neuronal en contextos escolares de primaria, especialmente para infancias de 10 a 12 años",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sergio-strazzacappa/clasificador-imagenes.git"
+  },
+  "author": "Sergio Strazzacappa",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/sergio-strazzacappa/clasificador-imagenes/issues"
+  },
+  "homepage": "https://github.com/sergio-strazzacappa/clasificador-imagenes#readme",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
