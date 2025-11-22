@@ -17,6 +17,7 @@
   },
   "homepage": "https://github.com/sergio-strazzacappa/clasificador-imagenes#readme",
   "dependencies": {
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "serve-favicon": "^2.5.1"
   }
 }

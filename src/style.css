@@ -1,54 +1,141 @@
+html {
+	height: 100%;
+}
+
 body {
+	background-image: url('/img/background.jpg');
+	background-position: center center;
+	background-size: cover;
+	background-repeat: no-repeat;
+	background-attachment: fixed;
 	font-family: helvetica, arial, sans-serif;
 	margin: 2em;
+	height: 100%;
 }
 
 h1 {
 	font-style: italic;
-	color: #ff6f00;
+	color: #000000;
+	text-align: center;
+}
+
+#globalOptions {
+	width: 100%;
+	clear: both;
+	overflow: hidden;
 }
 
 video {
-	clear: both;
-	display: block;
-	margin: 20px auto;
-	background: #000000;
-	width: 320px;
-	height: 240px;
+	float: left;
+	margin: 20px;
+	background: #bbbbbb;
+	width: 30%;
+    height: 240px;
+}
+
+#mainInterface {
+	float: right;
+	margin: 10px;
+	width: 50%;
 }
 
 button {
+	box-sizing: border-box;
 	width: 30%;
 	padding: 10px;
 	float: left;
 	margin: 5px 3px 5px 10px;
 	font-weight: bold;
+	background-color: #cccccc;
+	font-size: 14px;
+}
+
+button:hover {
+	background-color: rgb(189, 163, 187);
+}
+
+#mainInterface button {
+	width: 95%;
+	margin: inherit auto;
+}
+
+#mainInterface input {
+	width: 95%;
 }
 
 .removed {
 	display: none;
 }
 
+#statusContainer {
+	font-style: oblique;
+	font-weight: bolder;
+	font-size: 20px;
+	color: #ffffff;
+	margin: 0 auto;
+	padding: 0;
+	width: 75%;
+	/*display: block;*/
+}
+
+#information {
+	padding: 0;
+	margin-bottom: 5px;
+}
+
 #status {
-	font-size: 150%;
-}
-
-#enableCam {
-	background-color: #00ff00;
-}
-
-#disableCam {
-	background-color: #ff0000;
+	border: 3px solid #ffffff;
+	padding: 7px;
+	margin: 0;
 }
 
 #insertClass {
+	box-sizing: border-box;
 	width: 30%;
 	padding: 10px;
 	float: left;
 	margin: 5px 3px 5px 10px;
 	font-weight: bold;
+	border-radius: 2px;
+}
+
+#classContainer {
+	width: 100%;
+	overflow: hidden;
+}
+
+.classButton {
+	width: 25%;
+	float: left;
+	margin: 20px;
+	border: solid 2px #ffffff;
+	text-align: center;
 }
 
 .dataCollector {
-	background-color: #cccccc;
+	height: 20%;
+}
+
+.imageDiv {
+	width: 100%;
+	height: 80%;
+	clear: both;
+}
+
+.classButton button {
+	width: 100%;
+	margin: auto;
+}
+
+.removeImage {
+	background-color: #ff0000;
+}
+
+.removeImage:hover {
+	background-color: #dd9f9f;
+}
+
+canvas {
+	width: 160px;
+	height: 120px;
 }

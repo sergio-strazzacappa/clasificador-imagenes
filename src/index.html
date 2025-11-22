@@ -1,40 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<title>Clasificador De Dibujos</title>
+		<title>Clasificador De Imagenes</title>
+
 		<meta charset="utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<link rel="stylesheet" href="style.css" />
-	</head>
 
-	<body>
-		<h1>Clasificador De Dibujos</h1>
-
-		<p id="status">Cámara apagada</p>
-
-		<video id="webcam" autoplay muted></video>
-
-		<button id="enableCam">Prender la camara Web</button>
-		<button id="disableCam" class="removed">Apagar la camara Web</button>
-
-		<input
-			type="text"
-			placeholder="Inserte el nombre de la clase"
-			id="insertClass"
-		/>
-		<button id="newClass">Agregar clase</button>
-
-		<div id="classContainer"></div>
-
-		<button id="train">¡Entrenar &amp; Predecir!</button>
-		<button id="reset">Resetear</button>
+		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		<link rel="stylesheet" href="src/style.css" />
 
 		<script
 			src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"
 			type="text/javascript"
 		></script>
+		<script type="module" src="src/script.js"></script>
+	</head>
 
-		<script type="module" src="script.js"></script>
+	<body>
+		<h1>Clasificador De Imagenes</h1>
+
+		<div id="statusContainer">
+			<p id="information">Información:</p>
+			<p id="status"></p>
+		</div>
+
+		<div id="globalOptions">
+			<video
+				id="webcam"
+				autoplay
+				muted
+				height="320px"
+				width="240px"
+			></video>
+
+			<div id="mainInterface">
+				<button id="enableCam">Prender la camara Web</button>
+				<button id="disableCam" class="removed">
+					Apagar la camara Web
+				</button>
+
+				<input
+					type="text"
+					placeholder="Inserte el nombre de la clase"
+					id="insertClass"
+				/>
+				<button id="newClass">Agregar clase</button>
+
+				<button id="train">Entrenar</button>
+				<button id="startPrediction">Comenzar predicción</button>
+				<button id="stopPrediction">Detener predicción</button>
+
+				<button id="reset">Resetear</button>
+			</div>
+		</div>
+
+		<div id="classContainer"></div>
 	</body>
 </html>
