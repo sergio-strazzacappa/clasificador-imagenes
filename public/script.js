@@ -9,20 +9,16 @@ const VIDEO = document.getElementById('webcam');
 const ENABLE_CAM_BUTTON = document.getElementById('enableCam');
 const DISABLE_CAM_BUTTON = document.getElementById('disableCam');
 const ADD_CLASS_BUTTON = document.getElementById('newClass');
+const EPOCHS_INPUT = document.getElementById('insertEpochs');
 const TRAIN_BUTTON = document.getElementById('train');
 const START_PREDICTION_BUTTON = document.getElementById('startPrediction');
 const STOP_PREDICTION_BUTTON = document.getElementById('stopPrediction');
+const EXPORT_BUTTON = document.getElementById('export');
 const RESET_BUTTON = document.getElementById('reset');
 
 const MOBILE_NET_INPUT_WIDTH = 224;
 const MOBILE_NET_INPUT_HEIGHT = 224;
 const CLASS_NAMES = [];
-const NN_PARAMETERS = {
-	WIDTH: 640,
-	HEIGHT: 480,
-	BATCH_SIZE: 5,
-	EPOCHS: 60,
-};
 
 /*
  ***************************************************
@@ -42,6 +38,12 @@ let exampleCount = [];
 let statusMessages = []; // [Cámara, MobileNet, clase1, clase2, ...]
 let imageId = 0;
 
+let parameters = {
+	network: '',
+	batch_size: 32,
+	epochs: 60,
+};
+
 /*
  ***************************************************
  ***************** EVENT LISTENERS *****************
@@ -54,6 +56,7 @@ ADD_CLASS_BUTTON.addEventListener('click', addClass);
 TRAIN_BUTTON.addEventListener('click', train);
 START_PREDICTION_BUTTON.addEventListener('click', startPrediction);
 STOP_PREDICTION_BUTTON.addEventListener('click', stopPrediction);
+EXPORT_BUTTON.addEventListener('click', exportImages);
 RESET_BUTTON.addEventListener('click', reset);
 
 /*
@@ -70,7 +73,6 @@ window.onload = function () {
 
 	if (!isTrained) {
 		START_PREDICTION_BUTTON.disabled = true;
-		STOP_PREDICTION_BUTTON.disabled = true;
 	}
 
 	printStatus();
@@ -105,11 +107,6 @@ async function loadMobileNetFeatureModel() {
 }
 
 loadMobileNetFeatureModel();
-
-// check if the browser support the camera activation
-function hasGetUserMedia() {
-	return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-}
 
 function enableCam() {
 	if (hasGetUserMedia()) {
@@ -153,7 +150,7 @@ function disableCam() {
 
 			let buttons = document.getElementsByClassName('dataCollector');
 
-			// disnable all the class buttons to collect images
+			// disable all the class buttons to collect images
 			for (let i = 0; i < buttons.length; i++) {
 				buttons[i].disabled = true;
 			}
@@ -360,7 +357,15 @@ function removeImage(event, classNumber) {
 }
 
 async function train() {
-	STATUS.innerText = 'Entrenando';
+	parameters.epochs = parseInt(EPOCHS_INPUT.value);
+
+	if (isNaN(parameters.epochs) || parameters.epochs === 0) {
+		parameters.epochs = 60;
+	}
+
+	console.log(`Entrenando con ${parameters.epochs} épocas`);
+
+	STATUS.innerText = `Entrenando con ${parameters.epochs} épocas`;
 
 	let features = trainingDataInputs.map((element) => element.feature);
 
@@ -371,13 +376,12 @@ async function train() {
 	let inputAsTensor = tf.stack(features);
 
 	model = NN();
-
 	printMemoryData();
 
 	let results = await model.fit(inputAsTensor, oneHotOutputs, {
 		shuffle: true,
-		batch_size: NN_PARAMETERS.BATCH_SIZE,
-		epochs: NN_PARAMETERS.EPOCHS,
+		batch_size: parameters.batch_size,
+		epochs: parameters.epochs,
 		callbacks: { onEpochEnd: logProgress },
 	});
 
@@ -388,21 +392,32 @@ async function train() {
 	isTrained = true;
 
 	START_PREDICTION_BUTTON.disabled = false;
+	EPOCHS_INPUT.value = '';
 
 	STATUS.innerText = 'Entrenamiento finalizado';
 }
 
-function logProgress(epoch, logs) {
-	console.log('Data for epoch ' + epoch, logs);
-}
-
 function startPrediction() {
 	doPredict = true;
-	TRAIN_BUTTON.disabled = true;
+	STOP_PREDICTION_BUTTON.classList.remove('removed');
+	START_PREDICTION_BUTTON.classList.add('removed');
+
+	let buttons = document.getElementsByClassName('dataCollector');
+
+	for (let i = 0; i < buttons.length; i++) {
+		buttons[i].disabled = true;
+	}
+
 	predictionLoop();
 }
 
 function predictionLoop() {
+	// if the camera is off stop the prediction
+	if (!videoPlaying) {
+		stopPrediction();
+		return;
+	}
+
 	if (isTrained && doPredict) {
 		tf.tidy(function () {
 			let videoFrameAsTensor = tf.browser.fromPixels(VIDEO).div(255);
@@ -414,6 +429,7 @@ function predictionLoop() {
 			let imageFeatures = mobileNet.predict(
 				resizedTensorFrame.expandDims()
 			);
+
 			let prediction = model.predict(imageFeatures).squeeze();
 			let highestIndex = prediction.argMax().arraySync();
 			let predictionArray = prediction.arraySync();
@@ -425,8 +441,6 @@ function predictionLoop() {
 				Math.floor(predictionArray[highestIndex] * 100) +
 				'% de confianza';
 		});
-		START_PREDICTION_BUTTON.disabled = true;
-		STOP_PREDICTION_BUTTON.disabled = false;
 
 		window.requestAnimationFrame(predictionLoop);
 	}
@@ -436,14 +450,57 @@ function stopPrediction() {
 	doPredict = false;
 
 	TRAIN_BUTTON.disabled = false;
-	START_PREDICTION_BUTTON.disabled = false;
-	STOP_PREDICTION_BUTTON.disabled = true;
+	START_PREDICTION_BUTTON.classList.remove('removed');
+	STOP_PREDICTION_BUTTON.classList.add('removed');
+
+	let buttons = document.getElementsByClassName('dataCollector');
+
+	for (let i = 0; i < buttons.length; i++) {
+		buttons[i].disabled = false;
+	}
 
 	STATUS.innerText = 'Predicción detenida\n';
 
 	for (let i = 0; i < statusMessages.length; i++) {
 		STATUS.innerText += statusMessages[i] + '\n';
 	}
+}
+
+function exportImages() {
+	let zip = new JSZip();
+	let blobPromises = [];
+
+	for (let i = 0; i < CLASS_NAMES.length; i++) {
+		// create a folder for each class
+		let folder = zip.folder(CLASS_NAMES[i]);
+		let className = document.getElementById(CLASS_NAMES[i]);
+
+		for (let j = 1; j < className.children.length; j++) {
+			// create a file in the correct folder for each image
+			let canvas = className.children[j].firstChild;
+
+			let canvasPromise = new Promise((resolve, reject) => {
+				canvas.toBlob(
+					function (blob) {
+						folder.file(`image_${i}.jpg`, blob);
+						resolve();
+					},
+					'image/jpg',
+					1
+				);
+			});
+			blobPromises.push(canvasPromise);
+		}
+	}
+
+	// when all the files have been created, download the zip
+	Promise.all(blobPromises)
+		.then(() => {
+			return zip.generateAsync({ type: 'blob' });
+		})
+		.then(function (content) {
+			saveAs(content, 'imagenes.zip');
+		});
 }
 
 function reset() {
@@ -474,13 +531,8 @@ function reset() {
 
 	TRAIN_BUTTON.disabled = true;
 	START_PREDICTION_BUTTON.disabled = true;
-	STOP_PREDICTION_BUTTON.disabled = true;
-}
-
-function printMemoryData() {
-	console.log('Tensors in memory: ' + tf.memory().numTensors);
-	console.log('KB used: ' + tf.memory().numBytes / 1024);
-	console.log('KB in GPU used: ' + tf.memory().numBytesInGPU / 1024 + '\n');
+	START_PREDICTION_BUTTON.classList.remove('removed');
+	STOP_PREDICTION_BUTTON.classList.add('removed');
 }
 
 /*
@@ -513,10 +565,31 @@ function NN() {
 	return model;
 }
 
+/*
+ ***************************************************
+ *********************** MISC **********************
+ ***************************************************
+ */
+
+// check if the browser support the camera activation
+function hasGetUserMedia() {
+	return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+}
+
 function printStatus() {
 	STATUS.innerText = '';
 
 	for (let i = 0; i < statusMessages.length; i++) {
 		STATUS.innerText += statusMessages[i] + '\n';
 	}
+}
+
+function logProgress(epoch, logs) {
+	console.log('Data for epoch ' + epoch, logs);
+}
+
+function printMemoryData() {
+	console.log('Tensors in memory: ' + tf.memory().numTensors);
+	console.log('KB used: ' + tf.memory().numBytes / 1024);
+	console.log('KB in GPU used: ' + tf.memory().numBytesInGPU / 1024 + '\n');
 }

@@ -19,6 +19,38 @@ h1 {
 	text-align: center;
 }
 
+button,
+input,
+select,
+option {
+	box-sizing: border-box;
+	width: 30%;
+	padding: 10px;
+	margin: 5px 3px 5px 10px;
+	font-weight: bold;
+	background-color: #cccccc;
+	font-size: 14px;
+}
+
+input {
+	background-color: #ffffff;
+	font-size: 12px;
+}
+
+select,
+option {
+	font-size: 12px;
+	width: 45%;
+}
+
+#insertEpochs {
+	width: 45%;
+}
+
+button:hover {
+	background-color: rgb(189, 163, 187);
+}
+
 #globalOptions {
 	width: 100%;
 	clear: both;
@@ -30,7 +62,7 @@ video {
 	margin: 20px;
 	background: #bbbbbb;
 	width: 30%;
-    height: 240px;
+	height: 240px;
 }
 
 #mainInterface {
@@ -39,28 +71,23 @@ video {
 	width: 50%;
 }
 
-button {
-	box-sizing: border-box;
-	width: 30%;
-	padding: 10px;
-	float: left;
+#addClass {
+	float: right;
+	width: 100%;
 	margin: 5px 3px 5px 10px;
-	font-weight: bold;
-	background-color: #cccccc;
-	font-size: 14px;
 }
 
-button:hover {
-	background-color: rgb(189, 163, 187);
-}
-
-#mainInterface button {
+#mainInterface > button {
 	width: 95%;
 	margin: inherit auto;
 }
 
-#mainInterface input {
-	width: 95%;
+#addClass input {
+	width: 60%;
+}
+
+#addClass button {
+	width: 33%;
 }
 
 .removed {
@@ -75,7 +102,6 @@ button:hover {
 	margin: 0 auto;
 	padding: 0;
 	width: 75%;
-	/*display: block;*/
 }
 
 #information {
@@ -87,16 +113,6 @@ button:hover {
 	border: 3px solid #ffffff;
 	padding: 7px;
 	margin: 0;
-}
-
-#insertClass {
-	box-sizing: border-box;
-	width: 30%;
-	padding: 10px;
-	float: left;
-	margin: 5px 3px 5px 10px;
-	font-weight: bold;
-	border-radius: 2px;
 }
 
 #classContainer {

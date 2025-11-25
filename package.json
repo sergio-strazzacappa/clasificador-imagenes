@@ -4,7 +4,7 @@
 	"description": "Una herramienta orientada a la enseñanza del concepto de red neuronal en contextos escolares de primaria, especialmente para infancias de 10 a 12 años",
 	"main": "index.js",
 	"scripts": {
-		"start": "node indexjs",
+		"start": "node index.js",
 		"dev": "nodemon index.js"
 	},
 	"repository": {
