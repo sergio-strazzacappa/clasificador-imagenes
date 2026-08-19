@@ -24,6 +24,14 @@ Aplicación que es capaz de clasificar con un porcentaje alto de confianza un co
     ```
 
 -   Ejecutar **index.js**
+
     ```bash
     $ npm run start
     ```
+
+## Despliegue en Docker
+
+```bash
+$ docker build -t clasificador-de-imagenes .
+$ docker run -d -p 3000:3000 --name clasificador-de-imagenes clasificador-de-imagenes
+```
